@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Auysym · Теміртау</title>
+<style>
+:root{color-scheme:light;--paper:#f7f4eb;--ink:#15363d;--muted:#496065;--rust:#b93e12;--orange:#ffad66;--line:#c9d0c9;--soft:#e6eeec;--night:#153740}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.48 "Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:46px;padding:11px 16px;border:1px solid transparent;border-radius:10px;background:none;text-decoration:none;font-weight:700;line-height:1.2;text-align:center}
+a{color:var(--rust);text-underline-offset:4px}button:disabled,[aria-disabled=true]{opacity:.48;cursor:default}
+button:active,.button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #e36826;outline-offset:3px}.board :focus-visible,.result :focus-visible{outline-color:#ffe3bb}
+#stage:focus{outline:0}.wrap{width:min(1380px,92%);margin:auto}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1,h2,h3{line-height:1.06;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(40px,4.3vw,70px);font-weight:800}h2{font-size:clamp(26px,2.2vw,34px)}h3{font-size:22px}
+p{color:var(--muted)}.split,header,footer,.hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid var(--line);padding:17px 0}.brand{padding:0;font:900 26px/1 Arial,sans-serif;letter-spacing:-1.2px}.brand svg{width:38px;height:38px}.stamp,.eyebrow,small,.meter,.tag{font:700 12px/1.4 "Courier New",monospace;letter-spacing:.055em;text-transform:uppercase}
+.stamp{color:var(--muted);letter-spacing:.12em;font-size:13px}
+nav{display:flex;gap:3px;border:1px solid var(--line);border-radius:12px;padding:3px}
+nav button{border-radius:8px;min-height:40px;padding:8px 14px;font-size:14px}nav [aria-pressed=true],.questions [aria-pressed=true]{background:var(--ink);color:white}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--rust);font-size:13px;margin-bottom:16px}
+.eyebrow:before{content:"";width:24px;height:11px;transform:skewX(-28deg);border-left:6px solid;border-right:6px solid;box-shadow:inset 6px 0 var(--paper),inset 12px 0 currentColor;margin-left:3px}
+.hero{padding:clamp(28px,3.15vw,55px) 0 34px;border-bottom:1px solid var(--line)}.hero>div{max-width:700px;flex:1 1 58%}.hero h1{max-width:18ch}.hero p{max-width:59ch;font-size:clamp(16px,1.27vw,20px);margin-top:18px}.city{width:39%;max-width:530px;align-self:center}
+.menu{padding:28px 0 20px}.meter,.meter span{display:flex;align-items:center;gap:12px}.meter span{gap:3px}.meter i{height:15px;width:9px;background:#d2d9d2;transform:skewX(-14deg)}.meter i.finished{background:#13814a}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.25vw,22px)}
+.card,.panel{background:#fffefa;border:1px solid var(--line);border-radius:18px;min-width:0;overflow:hidden}.card{display:flex;flex-direction:column}
+.diagram{background:var(--night);padding:13px 12px 12px;position:relative}.diagram small{display:inline-block;color:#ffe4cb;font-size:14px;line-height:1;margin-left:2px}.diagram svg{display:block;width:100%;margin-top:-5px}
+.in{display:flex;flex-direction:column;flex:1;padding:clamp(14px,1.25vw,22px)}.in h3{font-size:clamp(20px,1.55vw,24px);min-height:2.2em;line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}.in p{font-size:15px;line-height:1.4;margin:10px 0 20px}
+.entries{margin-top:auto;display:grid;gap:8px}.entry{justify-content:space-between;font-size:15px;padding:10px 12px}.arrow{font-size:1.32em;line-height:.8}
+.cta{background:var(--rust);color:white}.lite,.questions button{background:var(--soft);color:var(--ink)}
+.tools{font-size:14px;color:var(--muted);min-height:48px;margin:10px 0;flex-wrap:wrap;gap:2px}
+.back,.mini{color:var(--rust);padding:8px 0}.mini{text-decoration:underline;text-underline-offset:3px;font-size:14px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:20px 0 28px;margin-top:28px}footer a{font-weight:700}
+.head,.work{max-width:1180px;margin:auto}.head{padding:22px 0 15px}.work{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.panel,.board{min-width:0;padding:clamp(24px,2.6vw,42px);border-radius:20px;overflow-wrap:anywhere}.panel h1{font-size:clamp(36px,3.65vw,56px)}.panel p{font-size:clamp(17px,1.28vw,20px);margin-top:17px}
+.panel .info{padding-top:19px;margin-top:22px;border-top:1px solid var(--line);font-size:16px;line-height:1.48}.panel .eyebrow:before{box-shadow:inset 6px 0 #fffefa,inset 12px 0 currentColor}
+.board,.panel.result{background:var(--night);color:white;border-color:transparent}.board h3{margin-bottom:17px;font-size:clamp(22px,1.8vw,28px)}
+.board small{color:#d4e0df;letter-spacing:.035em}.board button:not(.cta),.alt{background:#274c56;border:1px solid #638189;color:#fff}.board .cta{background:var(--orange);color:#132c31}.board button.on,.sample.mark{background:#ffb571;border-color:var(--orange);color:#152e36}.board button.on small{color:inherit}
+.tiles,.options,.batch,.floor,.measure{display:grid;gap:8px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles button{padding:10px 0;flex-direction:column;gap:5px}.tiles small{font-size:13px}.line{margin-top:18px}.bar{margin-top:8px;display:flex;height:38px;background:#32545c;overflow:hidden;border-radius:7px}
+.bar span{display:grid;place-items:center;background:#bbdcde;border-right:2px solid var(--night);font-weight:bold;font-size:13px;color:var(--ink)}
+.danger .bar span{background:#ffc6ab}.danger small{color:#ffbb98}.options,.six{grid-template-columns:repeat(3,minmax(0,1fr))}.options{margin:8px 0 18px}.options button{padding:12px 4px;font-size:18px}
+.num{color:#ffc087;font-weight:700;font-size:20px;white-space:nowrap}.batch{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:13px;gap:6px}.sample{background:#31565f;display:grid;place-items:center;border-radius:8px;padding:8px 1px;font-size:14px}.sample b{font-size:18px}
+.graph{display:flex;gap:8px;margin:15px 0}.graph button,.pair{display:flex;flex:1;flex-direction:column;align-items:center;gap:7px;padding:10px 5px;font-size:15px;white-space:nowrap;font-weight:bold}
+.board .graph button,.pair{background:transparent;border:2px solid transparent;color:white;border-radius:10px}.board .graph .on,.pair.paired{border-color:var(--orange);background:#294a51;color:#ffce9c}
+.column{position:relative;display:flex;flex-direction:column-reverse;width:84%;height:135px;background:#386069;border-radius:6px;overflow:hidden}
+.column span{background:#a3cdd2}.column .extra{background:var(--orange)}.column .over{background:#ff8d78}.column i{border-top:2px dashed white;position:absolute;bottom:66.6667%;width:100%}
+.floor{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;max-width:calc(var(--cols) * 55px);margin:18px auto}.floor i{display:grid;place-items:center;aspect-ratio:1;background:#b8dad8;border-radius:5px;box-shadow:inset 0 -4px 0 #709b9c;font:normal 24px/1 Arial}.floor .skip{background:#284c55;box-shadow:inset 0 0 0 1px #9fc0bf;color:#e3ecea}
+.measure{margin-top:15px}.measure button{display:grid;grid-template-columns:20px 1fr 56px 18px;gap:14px;padding:12px 14px}.measure span{display:flex}.measure i{height:13px;border-radius:2px;background:#b7dadb}.measure .on i{background:var(--ink)}
+#feedback,.steps{scroll-margin-block:18px}.actions,.mailActions,.questions,.ref{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.actions button,.mailActions>*{flex:auto}
+.msg{margin-top:20px;display:flex;align-items:center;gap:15px;padding:17px 19px;border:2px solid;border-radius:14px;line-height:1.38}.msg strong{display:block;font-size:23px;line-height:1.12;margin-bottom:5px;letter-spacing:-.025em}
+.ok{color:white;background:#08743d;border-color:#57ed97}.err{background:#ffe7dc;border-color:#ff947e;color:#832e1d}.badge{flex:none;display:grid;place-items:center;width:42px;height:42px;background:#a7ffbd;color:#07512e;border-radius:50%;font:900 28px/1 Arial}.err .badge{background:#ad3d25;color:#fff}
+.steps{margin-top:22px;border-top:1px solid #5c767b;padding-top:22px}.steps ol{padding-left:22px}.steps li{margin:12px 0;padding-left:5px}.steps li::marker{font-weight:700;color:var(--orange)}
+.result .eyebrow{color:#ffbc84}.result .eyebrow:before{box-shadow:inset 6px 0 var(--night),inset 12px 0 currentColor}.panel.result h1{font-size:clamp(31px,3vw,46px);hyphens:auto}
+.result p{color:#e7efed;font-size:17px}.result .tag{display:inline-block;background:#335964;padding:5px 10px;border-radius:6px;margin-top:22px;color:#ffe3c6;font-size:14px}.prName{display:block;font-weight:700;font-size:21px;line-height:1.18;margin-top:10px}
+.ref{gap:4px 20px}.ref a{display:inline-flex;align-items:center;color:#ffd4ab;font-weight:600;min-height:44px}.questions{gap:7px}.questions button{padding:9px 12px;font-size:15px}.subject,.panel .to{font-size:15px;color:var(--ink)}.subject{margin-top:6px;margin-bottom:12px}.panel label{font-size:15px;font-weight:700;display:flex;min-height:44px;align-items:center}
+textarea{display:block;width:100%;margin:0;padding:14px;border:1px solid #adbeba;border-radius:10px;background:#fcfcf9;color:#1b3034;resize:vertical;min-height:150px;line-height:1.42}
+.empty{color:#982e16;margin-top:8px}#copyStatus:empty{display:none}#copyStatus{font-size:15px;color:var(--ink)}
+@media (hover:hover){button:not(:disabled):hover,.button:hover{filter:brightness(.95);box-shadow:inset 0 0 0 2px #95643d40}.board button:not(.cta):hover,.result button:hover{border-color:#ffca9f;filter:brightness(1.12)}.back:hover,.brand:hover,.mini:hover{box-shadow:none;color:#932c0a}a:hover{text-decoration-thickness:2px}}
+@media(max-width:1160px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.in{padding:18px}.in h3{min-height:0}.diagram svg{max-height:110px}.hero h1{font-size:clamp(38px,5vw,58px)}.work{gap:15px}.board,.panel{padding:22px}.batch{gap:4px}.in p{margin-bottom:18px}}
+@media(max-width:900px){.wrap{width:93%}.cards{gap:12px}.stamp{display:none}.in{padding:14px}.city{width:35%}.work,.head{max-width:620px}.work{grid-template-columns:1fr}.head{padding:10px 0}.panel.intro{padding:10px 2px;background:none;border:0;border-radius:0}.intro p{margin-top:12px}.intro .info{padding-top:12px;margin-top:13px}.intro h1{font-size:35px}.intro .eyebrow{margin-bottom:10px}.intro .eyebrow:before{box-shadow:inset 6px 0 var(--paper),inset 12px 0 currentColor}.actions button{min-height:48px}.in h3{font-size:19px}.hero{padding:26px 0}}
+@media(max-width:740px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{position:relative;padding-bottom:21px}.city{display:none}.hero h1{max-width:21ch;font-size:clamp(34px,7.7vw,47px)}.hero p{font-size:16px;margin-top:12px}.eyebrow{margin-bottom:11px}.menu{padding:20px 0 14px}.menu h2{font-size:24px}.meter{align-items:flex-end;flex-direction:column;gap:4px;font-size:11px}.meter i{width:7px;height:7px}footer{flex-direction:column;align-items:flex-start;font-size:13px;gap:10px;margin-top:20px}.panel,.board{padding:20px}.brand{font-size:21px;gap:6px}.brand svg{width:30px}header{padding:10px 0}nav button{padding:9px 11px;min-height:42px}.intro h1{font-size:31px}}
+@media(max-width:540px){.wrap{width:calc(100% - 30px)}.cards{grid-template-columns:1fr;gap:14px}.card{display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto auto}.diagram{display:flex;align-items:center;padding:0 2px;overflow:hidden}.diagram svg{width:100%;margin-top:5px}.diagram small{position:absolute;top:9px;left:8px;font-size:11px}.in{display:contents}.in h3,.in p{grid-column:2;padding:0 12px}.diagram{grid-column:1;grid-row:1 / 3}.in h3{font-size:20px;margin-top:15px;line-height:1.14}.in p{font-size:14px;margin:6px 0 15px}.entries{grid-column:1/-1;grid-template-columns:1fr 1fr;padding:10px}.entry{font-size:14px;padding:10px 9px;gap:1px}.panel,.board{padding:17px;border-radius:16px}.intro p,.intro .info,.result p,.panel p{font-size:16px}.head{padding:6px 0}.work{gap:8px}.panel .eyebrow,.eyebrow{font-size:12px}.board h3{font-size:21px;margin-bottom:12px}.actions,.mailActions{gap:8px;margin-top:15px}.board .cta,#send{flex-basis:100%}.actions button,.mailActions>*{font-size:15px;padding:10px}.msg{padding:14px;gap:11px;font-size:15px}.badge{width:34px;height:34px;font-size:22px}.msg strong{font-size:20px}.sample{font-size:12px}.tiles,.options,.graph{gap:5px}.column{height:105px}.graph button,.pair{padding:8px 1px;font-size:14px}.tiles button{font-size:14px}.measure button{padding:11px;gap:8px}.num{font-size:17px}.board small{font-size:11px}.questions{gap:6px}.questions button{font-size:14px;padding:9px;flex:auto}.panel .to,.subject{font-size:14px}.result .actions{margin-top:14px}.result h1{font-size:30px}.prName{font-size:19px}.board .actions button:not(.cta){font-size:14px}}
+@media(max-width:375px){.wrap{width:calc(100% - 22px)}.board,.panel{padding:14px}.batch{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:31px}.meter{font-size:10px}.menu h2{font-size:21px}.menu{gap:4px}.entry{font-size:13px;padding:8px 5px}.tiles:not(.six){grid-template-columns:repeat(2,minmax(0,1fr))}.graph button,.pair{font-size:12px}.brand{font-size:19px}nav button{font-size:13px;padding:9px}.head small{font-size:10px}.back{font-size:15px}.bar span{font-size:11px}}
+.external{display:inline-block;flex:none;vertical-align:-.08em;margin-left:3px}#mailPanel{outline:0;scroll-margin-top:10px}.jump{display:none}
+.sample b{display:grid;place-items:center;font-size:13px;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;margin-bottom:5px}
+.eyebrow:before{width:18px;margin-right:0}.board .actions button:focus:not(:focus-visible){outline:0}
+@media(max-width:900px){.jump{display:inline-flex;background:var(--orange);color:var(--ink);margin-top:16px;width:100%}.result .tag{display:table}.ref a{gap:4px}.head{padding:5px 0}}
+@media(max-width:540px){.intro .info{font-size:15px}.head .back{padding:8px 0}.questions button{min-height:44px}nav button{min-height:44px}}
+.compare{background:var(--soft);border:1px solid var(--line);border-radius:16px;margin:20px 0 0;padding:0 20px}
+.compare summary{font-weight:750;font-size:18px;cursor:pointer;padding:15px 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.pair label,.pair b{font-size:14px;font-weight:700;color:var(--muted)}
+.pair select{display:block;font:inherit;font-size:16px;color:var(--ink);width:100%;margin-top:5px;background:white;border-radius:9px;border:1px solid #879e9e;min-height:46px;padding:8px}
+.pair article{border-radius:14px;background:white;padding:21px;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.pair b{margin-top:6px}.pair article p:last-of-type{margin-bottom:10px}.pair button{margin-top:auto;align-self:flex-start}
+@media(max-width:690px){.pair{grid-template-columns:minmax(0,1fr);gap:10px}.compare{padding:0 12px}.pair article{padding:15px}}
+</style>
+<body>
+<div class="wrap">
+<header><button class="brand" id="home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M0 36 14 4h10L10 36zm14 0L27 6l13 30H29l-3-9-2 9z" fill="#cd471a"/></svg>AUYSYM</button><div class="stamp" id="place"></div><nav><button lang="ru" id="ru">РУС</button><button lang="kk" id="kk">ҚАЗ</button></nav></header>
+<main id="stage" tabindex="-1" class="focus"></main><footer id="foot"></footer>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const act = (id,fn) => { $(id).onclick=fn; };
+const recipient='front-office@tttu.edu.kz';
+const site='https://tttu.edu.kz/page/';
+const arrow='<span class="arrow" aria-hidden="true">→</span>';
+const button=(id,text,cls='cta')=>`<button type="button" id="${id}" class="${cls}">${text}</button>`;
+const external='<svg class="external" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>';
+const link=(url,label)=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${label} ${external}</a>`;
+const langKey=()=>lang?'kz':'ru';
+const uni=()=>site+'bakalavriat?lang='+langKey();
+const T=(ru,kk)=>lang?kk:ru;
+let lang=0, page='home',task=0,choice=0;
+let checked=false, expanded=false, assisted=false;
+const drafts=new Map();
+// Название программы указано отдельно от профессии, к которой относится пример.
+const programs=[
+ {code:'6B07113', name:['Машиностроение','Машина жасау'],path:'6b07113-mashinostroenie',
+  role:['Инженер-технолог','Инженер-технолог'],
+  why:['На производстве инженер-технолог решает, как изготовить детали и сократить расход материала. Раскладка профилей — один из таких расчётов.','Инженер-технолог бөлшектерді қалай жасап, материалды қалай үнемдеуге болатынын анықтайды. Профильді пішу жоспары — соның бір мысалы.'],
+  study:['С какого курса студенты начинают работать в программах для 3D-моделирования?','Студенттер 3D модельдеу бағдарламаларымен қай курстан бастап жұмыс істейді?'],
+  practice:['На каких машиностроительных предприятиях Темиртау можно пройти практику во время учёбы?','Оқу кезінде Теміртаудағы қандай машина жасау кәсіпорындарында тәжірибеден өтуге болады?']},
+ {code:'6B07105',name:['Энергообеспечение промышленных объектов','Өнеркәсіптік объектілерді энергиямен қамтамасыз ету'],path:'6b07105-energoobespechenie-promyshlennyh-obektov',
+  role:['Инженер-энергетик','Инженер-энергетик'],
+  why:['Инженер-энергетик планирует, когда включать оборудование. Если распределить работу по часам, мастерская сможет выполнить заказ в пределах доступной мощности.','Инженер-энергетик жабдықты қашан іске қосу керегін жоспарлайды. Жұмысты уақытқа қарай бөлсе, шеберхана қуат шегінен аспай тапсырысты орындай алады.'],
+  study:['Какие предметы по электротехнике изучают на первых двух курсах?','Алғашқы екі курста электротехника бойынша қандай пәндер оқытылады?'],
+  practice:['Где в Темиртау студенты проходят практику по электроснабжению и с какого курса она начинается?','Студенттер Теміртауда электрмен жабдықтау бойынша тәжірибеден қайда өтеді? Тәжірибе қай курста басталады?']},
+ {code:'6B07106',name:['Инженерия систем автоматизации','Автоматтандыру жүйесінің инженериясы'],path:'6v07106-inzheneriya-sistem-avtomatizatsii',
+  role:['Инженер по автоматизации','Автоматтандыру инженері'],
+  why:['Инженер задаёт правила, по которым оборудование реагирует на сигналы датчиков. Даже один знак в условии может изменить результат сортировки.','Инженер датчик көрсеткішіне қарай жабдықтың қалай жұмыс істейтінін белгілейді. Шарттағы бір таңбаның өзі сұрыптау нәтижесін өзгерте алады.'],
+  study:['С какими датчиками и контроллерами студенты учатся работать в лаборатории?','Зертханада студенттер қандай датчиктермен және контроллерлермен жұмыс істеуді үйренеді?'],
+  practice:['Есть ли у студентов возможность пройти практику в отделах автоматизации предприятий Темиртау?','Теміртау кәсіпорындарының автоматтандыру бөлімдерінде тәжірибеден өтуге бола ма?']},
+ {code:'6B07301',name:['Промышленное и гражданское строительство','Өнеркәсіптік және азаматтық құрылыс'],path:'6b07301-promyshlennoe-i-grazhdanskoe-stroitelstvo',
+  role:['Инженер-строитель','Құрылыс инженері'],
+  why:['Инженер-строитель читает чертежи, считает объёмы работ и определяет, сколько материалов заказать. Например, для двора с клумбой ему нужно вычесть из общей площади участок без плитки.','Құрылыс инженері сызбаны оқып, жұмыс көлемін және қажетті материал мөлшерін есептейді. Мысалы, аулаға тақта төсегенде жалпы ауданнан гүлзардың ауданын шегереді.'],
+  study:['На каком курсе студенты начинают проектировать здания и какие программы для этого используют?','Студенттер ғимараттарды жобалауды қай курста бастайды және қандай бағдарламаларды қолданады?'],
+  practice:['Как проходит первая практика у студентов-строителей? Можно ли пройти её в Темиртау?','Құрылыс мамандығы студенттерінің алғашқы тәжірибесі қалай өтеді? Одан Теміртауда өтуге бола ма?']},
+ {code:'6B07501',name:['Стандартизация, метрология и сертификация','Стандарттау, метрология және сертификаттау'],path:'6b07501-standartizatsiya-metrologiya-i-sertifikatsiya',
+  role:['Инженер-метролог','Инженер-метролог'],
+  why:['Метролог отвечает за точность измерений. Вместе с отделом качества он проверяет, укладываются ли размеры изделий в заданные пределы.','Метролог өлшеу дәлдігіне жауап береді. Ол сапа бөлімімен бірге бұйым өлшемдерінің берілген шектерге сай келуін тексереді.'],
+  study:['Какими измерительными приборами студенты учатся пользоваться на занятиях?','Студенттер сабақта қандай өлшеу құралдарын қолдануды үйренеді?'],
+  practice:['В каких лабораториях Темиртау студенты могут пройти практику по метрологии?','Студенттер Теміртаудағы қандай зертханаларда метрологиядан тәжірибе өте алады?']}
+];
+// Задания 0–4 — первый уровень, 5–9 — второй. Сохраняем только десять отметок.
+let level=0;
+const index=()=>task+level*5;
+const progress=Array(10).fill(0); // 0 — не решено, 1 — с разбором, 2 — без подсказок
+const storeKey='auysym-progress-v4';
+try{
+ const current=localStorage.getItem(storeKey);
+ const saved=JSON.parse(current||localStorage.getItem('auysym-progress-v3'));
+ if(!current&&Array.isArray(saved))saved[5]=0; // Second cutting task now includes kerf.
+ if(Array.isArray(saved)&&saved.length===10&&saved.every(x=>[0,1,2].includes(x)))progress.splice(0,10,...saved);
+}catch{}
+function saveProgress(){try{localStorage.setItem(storeKey,JSON.stringify(progress))}catch{}}
+const cuts=[[420,340,240,160],[340,290,210,159,100,99]];
+const hours=[['09:00','11:00','14:00'],['09:00','10:00','11:00','12:00']];
+const loadData=[[5,8,4],[5,3,4,6]];
+const weights=[[4,6,7,8,9,11],[4,6,7,8,10,11]];
+const operators=['>','≥','≤'], thresholds=[6,8,10], lower=[4,6,7], upper=[8,10,11];
+const orders=[[8,12,16],[3,4,5]];
+const sizes=[[10,12,10],[49,52,50,48,51]];
+let moves,slot,op,limit,boxes,picks;
+function splitParts(bits,l=level){
+ const lengths=cuts[l];
+ const first=lengths.filter((_,i)=>bits[i]),second=lengths.filter((_,i)=>!bits[i]);
+ const sum=a=>a.reduce((s,x)=>s+x,0);
+ // One cut per part in this exercise. Work in whole millimetres.
+ const kerf=l?3:0;
+ const mm=arr=>sum(arr)*10+arr.length*kerf;
+ const aMM=mm(first),bMM=mm(second),useful=sum(lengths)*10,loss=kerf*lengths.length;
+ return {first,second,a:aMM/10,b:bMM/10,ok:aMM<=6000&&bMM<=6000,
+   useful,loss,left:12000-useful-loss,over:Math.max(aMM,bMM)-6000};
+}
+function plan(hour,l=level){
+ const ready=Number.isInteger(hour)&&hour>=0&&hour<3;
+ const active=i=>ready&&i>=hour&&i<=hour+l;
+ const loads=loadData[l].map((v,i)=>v+(active(i)?4:0));
+ const peak=Math.max(...loads);
+ return {loads,peak,active,ok:ready&&peak<=8};
+}
+function sortParcels(symbol,threshold,l=level){
+ const ready=l?lower.includes(symbol)&&upper.includes(threshold):operators.includes(symbol)&&thresholds.includes(threshold);
+ const parcels=weights[l];
+ const marked=parcels.map(x=>ready&&(l?x>=symbol&&x<=threshold:symbol==='>'?x>threshold:symbol==='≥'?x>=threshold:x<=threshold));
+ const target=x=>l?x>=6&&x<=10:x>=8;
+ const mistakes=parcels.filter((x,i)=>marked[i]!==target(x));
+ return {ready,marked,mistakes,ok:ready&&!mistakes.length};
+}
+function floor(l=level){
+ const cols=l?5:6,rows=l?4:2, pack=l?4:1;
+ const cells=Array.from({length:cols*rows},(_,i)=>!(l&&i%cols>=3&&i<10));
+ const tiles=cells.filter(Boolean).length;
+ return {cols,rows,pack,cells,tiles,need:Math.ceil(tiles/pack)};
+}
+function inspectBatch(chosen,l=level){
+ const bad=sizes[l].map(n=>l?n<49||n>51:n!==10);
+ const wrong=bad.findIndex((v,i)=>v!==chosen[i]);
+ return {ok:wrong<0,bad,wrong};
+}
+function copyForTask(){
+ return [
+ {title:T('Раскроить металл','Металды пішу'), short:T('Размести четыре детали для навеса на двух профилях.','Бастырманың төрт бөлшегін екі профильге орналастыр.'),
+ h:T('Хватит двух профилей?','Екі профиль жете ме?'),
+ prompt:T('Для навеса нужны стойки и стропила. По чертежу все четыре детали должны быть цельными. Сварные стыки под снеговой нагрузкой требуют отдельного расчёта. Как разместить детали на двух профилях по 600 см?','Бастырмаға тіректер мен итарқалар керек. Сызба бойынша төрт бөлшектің әрқайсысы тұтас болуы тиіс. Дәнекерленген жіктің қар жүктемесіне төзімділігін бөлек есептеу қажет. Бөлшектерді ұзындығы 600 см екі профильге қалай орналастырасың?'),
+ rule:T('Сначала все детали на профиле B. Нажми на размер, чтобы перенести деталь на A или обратно. Ширину реза не учитываем.','Басында барлық бөлшек B профилінде. Бөлшекті A профиліне немесе кері ауыстыру үшін өлшемін бас. Кесу енін есепке алмаймыз.'),
+ steps:[T('На один профиль приходится не более 600 см. К детали 420 см можно добавить ещё 180 см.','Бір профильдің ұзындығы 600 см. 420 см бөлшектен кейін 180 см қалады.'),T('Из трёх оставшихся туда помещается только 160 см. Итого 420 + 160 = 580 см.','Қалған үшеуінен тек 160 см бөлшек сыяды. Барлығы 420 + 160 = 580 см.'),T('На втором профиле 340 + 240 = 580 см. Останется по 20 см на каждом. Полезный выход — 1160 / 1200 × 100 ≈ 96,7 %.','Екінші профильде 340 + 240 = 580 см. Әрқайсысында 20 см қалады. Пайдалы шығым — 1160 / 1200 × 100 ≈ 96,7 %.')]},
+ {title:T('Выбрать время запуска','Іске қосу уақытын таңдау'),short:T('Найди свободный час для станка, чтобы уложиться в лимит мощности.','Станокты қуат шегінен аспай іске қосатын уақытты тап.'),
+ h:T('Когда запустить станок?','Станокты қашан қосу керек?'),
+ prompt:T('В мастерской есть станок мощностью 4 кВт. Его нужно включить на один час. В какой из трёх интервалов суммарная нагрузка останется в пределах 8 кВт?','Шеберханада қуаты 4 кВт станокты бір сағатқа қосу керек. Қай уақытта жалпы жүктеме 8 кВт-тан аспайды?'),
+ rule:T('Нажми на столбец, чтобы добавить 4 кВт. Повторное нажатие снимает выбор. Пунктир показывает предел мощности.','4 кВт қосу үшін бағанды бас. Қайта бассаң, таңдау жойылады. Үзік сызық қуат шегін көрсетеді.'),
+ steps:[T('09:00 · Уже занято 5 кВт. Со станком получится 5 + 4 = 9 кВт, на 1 кВт больше лимита.','09:00 · 5 + 4 = 9 кВт. Шектен 1 кВт артық.'),T('11:00 · 8 + 4 = 12 кВт. Лимит превышен на 4 кВт.','11:00 · 8 + 4 = 12 кВт. Шектен 4 кВт артық.'),T('14:00 · 4 + 4 = 8 кВт. Ровно столько разрешено. Выбираем 14:00.','14:00 · 4 + 4 = 8 кВт. Бұл шектен аспайды. Дұрыс уақыт — 14:00.')]},
+ {title:T('Настроить сортировку','Сұрыптауды баптау'),short:T('Научи конвейер отличать тяжёлые посылки от лёгких.','Конвейерге ауыр және жеңіл сәлемдемелерді ажыратуды үйрет.'),
+ h:T('Куда поедет посылка?','Сәлемдеме қайда кетеді?'),
+ prompt:T('На складе посылки весом от 8 кг включительно отправляют на отдельную линию. Задай правило для весов, чтобы туда попали только эти посылки.','Қоймада салмағы 8 кг және одан асатын сәлемдемелер бөлек желіге жіберіледі. Таразының шартын тек сол сәлемдемелер өтетіндей етіп орнат.'),
+ rule:T('Выбери знак сравнения и вес. Цифра над каждой посылкой показывает номер линии.','Салыстыру белгісі мен салмақты таңда. Әр сәлемдеменің үстіндегі сан желі нөмірін көрсетеді.'),
+ steps:[T('Слова «от 8 кг включительно» означают, что 8 кг тоже подходит.','«8 кг және одан жоғары» деген шартқа 8 кг да кіреді.'),T('Знак > пропустит 8 кг, а ≤ выберет лёгкие посылки. Нужен знак ≥.','> белгісі 8 кг-ды қоспайды, ал ≤ жеңіл сәлемдемелерді таңдайды. Сондықтан ≥ белгісі керек.'),T('Вес ≥ 8 кг. Отдельно поедут 8, 9 и 11 кг. На основной линии останутся 4, 6 и 7 кг.','Салмақ ≥ 8 кг. 8, 9 және 11 кг бөлек желіге кетеді. 4, 6 және 7 кг негізгі желіде қалады.')]},
+ {title:T('Выложить дорожку','Жолға тақта төсеу'),short:T('Посчитай, сколько плиток нужно для дорожки во дворе.','Ауладағы жолға қанша тақта керек екенін есепте.'),
+ h:T('Сколько нужно плиток?','Неше тақта керек?'),
+ prompt:T('Длина дорожки — 6 м, ширина — 2 м. Размер одной плитки — 1 × 1 м. Сколько плиток уйдёт на всю дорожку?','Ауладағы жолдың ұзындығы 6 м, ені 2 м. Бір тақтаның өлшемі 1 × 1 м. Жолды толық жабу үшін неше тақта керек?'),
+ rule:T('Каждая клетка на плане — одна плитка. Сосчитай клетки и выбери число.','Жоспардағы әр торкөзге бір тақта сыяды. Торкөздерді санап, жауапты таңда.'),
+ steps:[T('В одном ряду вдоль дорожки 6 плиток.','Жолдың бойына бір қатарға 6 тақта сыяды.'),T('По ширине помещаются два таких ряда.','Жолдың еніне осындай екі қатар сыяды.'),T('6 + 6 = 12 плиток.','6 + 6 = 12 тақта.')]},
+ {title:T('Проверить детали','Бөлшектерді тексеру'),short:T('Найди деталь, которая длиннее остальных.','Басқаларынан ұзынырақ бөлшекті тап.'),
+ h:T('Какая деталь не подходит?','Қай бөлшек жарамайды?'),
+ prompt:T('Для сборки нужны детали длиной ровно 10 см. Одну из трёх сделали длиннее. Какую нужно заменить?','Құрастыруға ұзындығы тура 10 см болатын бөлшектер керек. Үшеуінің біреуі ұзындау болып шықты. Қайсысын ауыстыру керек?'),
+ rule:T('Нажми на деталь, длина которой отличается от образца.','Ұзындығы үлгіден өзгеше бөлшекті бас.'),
+ steps:[T('Длина образца — 10 см.','Үлгінің ұзындығы — 10 см.'),T('Детали A и C по 10 см. Они подходят.','A және C бөлшектерінің ұзындығы 10 см. Екеуі де жарайды.'),T('Деталь B длиннее на 2 см. Её нужно заменить.','B бөлшегі 2 см ұзын. Оны ауыстыру керек.')]},
+ {h:T('Хватит ли места на пропилы?','Кесуге орын жете ме?'),
+ prompt:T('Из двух профилей по 600 см нужно вырезать шесть цельных деталей для двух рам. В этой задаче на каждую деталь нужен один пропил шириной 3 мм.','Ұзындығы 600 см екі профильден екі жақтауға алты тұтас бөлшек кесу керек. Бұл есепте әр бөлшекті бір рет кеседі. Әр кесуге 3 мм материал кетеді.'),
+ rule:T('Нажимай на размеры, чтобы перемещать детали между A и B. В расход входит и длина деталей, и ширина пропилов. На каждом профиле доступно 600 см.','Өлшемді басып, бөлшекті A мен B арасында ауыстыр. Жалпы шығынға бөлшектердің ұзындығы мен кесуге кеткен материал кіреді. Әр профильдің ұзындығы 600 см.'),
+ steps:[T('На три пропила нужно 3 × 3 = 9 мм. Если детали в сумме дают 600 см, для пропилов места нет.','Үш кесуге 3 × 3 = 9 мм кетеді. Бөлшектердің ұзындығы 600 см болса, кесуге орын қалмайды.'),
+ T('A: 340 + 159 + 100 = 599 см. B: 290 + 210 + 99 = 599 см. На каждом профиле 5990 + 9 = 5999 мм. Остаётся по 1 мм.','A: 340 + 159 + 100 = 599 см. B: 290 + 210 + 99 = 599 см. Әр профильден 5990 + 9 = 5999 мм жұмсалады. Әрқайсысынан 1 мм қалады.'),
+ T('Из 12 000 мм на детали пошло 11 980 мм, на пропилы — 18 мм. Остаток — 2 мм. Полезный выход ≈ 99,8 %. Другие припуски в задачу не входят.','12 000 мм материалдың 11 980 мм бөлігі бөлшектерге, 18 мм бөлігі кесуге кетті. Қалдық — 2 мм. Пайдалы шығым ≈ 99,8 %. Өзге әдіптер есепке алынбайды.')]},
+ {h:T('Два часа подряд','Екі сағат қатарынан'),
+ prompt:T('Станок должен работать два часа без перерыва. Он добавляет 4 кВт в каждый из этих часов. Когда его запустить, чтобы ни разу не превысить 8 кВт?','Станок екі сағат үзіліссіз жұмыс істеуі керек. Ол әр сағатта жүктемеге 4 кВт қосады. Қуат 8 кВт-тан аспауы үшін станокты қашан қосу керек?'),
+ rule:T('Выбери время начала. Изменятся сразу два столбца. Пунктир показывает лимит.','Басталу уақытын таңда. Бірден екі баған өзгереді. Үзік сызық қуат шегін көрсетеді.'),
+ steps:[T('До запуска нужно не больше 8 − 4 = 4 кВт в каждом из двух часов.','Станокты қоспай тұрып екі сағаттың әрқайсысында жүктеме 8 − 4 = 4 кВт-тан аспауы керек.'),T('В 09:00 уже занято 5 кВт, а в 12:00 — 6 кВт. Оба часа не подходят.','09:00-де жүктеме 5 кВт, ал 12:00-де 6 кВт. Екеуі де жарамайды.'),T('При запуске в 10:00 получим 3 + 4 = 7 кВт, а в 11:00 — 4 + 4 = 8 кВт.','10:00-де іске қоссақ, жүктеме 3 + 4 = 7 кВт, ал 11:00-де 4 + 4 = 8 кВт болады.')]},
+ {h:T('Задай две границы','Екі шекті белгіле'),
+ prompt:T('На вторую линию должны уйти посылки весом 6, 7, 8 и 10 кг. Посылки 4 и 11 кг должны остаться на основной. Как настроить весы?','Екінші желіге салмағы 6, 7, 8 және 10 кг сәлемдемелер өтуі керек. 4 және 11 кг сәлемдемелер негізгі желіде қалуы керек. Таразыны қалай баптайсың?'),
+ rule:T('Выбери нижнюю и верхнюю границы веса. Обе входят в диапазон. Цифра над посылкой — номер линии.','Салмақтың төменгі және жоғарғы шектерін таңда. Екі шек те аралыққа кіреді. Сәлемдеменің үстіндегі сан — желі нөмірі.'),
+ steps:[T('Самая лёгкая из нужных посылок весит 6 кг. Значит, 4 кг остаётся на основной линии.','Қажетті сәлемдемелердің ең жеңілі 6 кг. Демек, 4 кг негізгі желіде қалады.'),T('Самая тяжёлая весит 10 кг. Посылка 11 кг уже не подходит.','Ең ауыры 10 кг. Салмағы 11 кг сәлемдеме жарамайды.'),T('От 6 до 10 кг включительно проходят ровно четыре посылки.','6, 7, 8 және 10 кг сәлемдемелер екінші желіге өтеді.')]},
+ {h:T('Двор с клумбой','Гүлзары бар аула'),
+ prompt:T('Двор размером 5 × 4 м выкладывают плиткой. На клумбу 2 × 2 м плитка не нужна. Одна плитка закрывает 1 м², в коробке 4 плитки. Сколько коробок купить без запаса?','Өлшемі 5 × 4 м аулаға тақта төселеді. 2 × 2 м гүлзарға тақта қажет емес. Бір тақта 1 м² жерді жабады. Қорапта 4 тақта бар. Артық қорсыз неше қорап алу керек?'),
+ rule:T('Пропусти клетки с крестиком. Выбери число коробок с плиткой.','Айқышпен белгіленген торкөздерді есепке алма. Қорап санын таңда.'),
+ steps:[T('Во дворе 5 × 4 = 20 клеток.','Аулада 5 × 4 = 20 торкөз бар.'),T('Клумба занимает 4 клетки. Остаётся 20 − 4 = 16 плиток.','Гүлзар 4 торкөзді алып жатыр. 20 − 4 = 16 тақта керек.'),T('По 4 плитки в каждой коробке. 16 ÷ 4 = 4 коробки.','Әр қорапта 4 тақта бар. 16 ÷ 4 = 4 қорап.')]},
+ {h:T('Найди все отклонения','Барлық ауытқуды тап'),
+ prompt:T('Для сборки подходят детали от 49 до 51 мм включительно. Отметь все детали, которые слишком короткие или слишком длинные.','Құрастыруға ұзындығы 49 мм-ден 51 мм-ге дейінгі бөлшектер жарайды. Тым қысқа және тым ұзын бөлшектердің бәрін белгіле.'),
+ rule:T('Детали ровно 49 и 51 мм подходят. Можно выбрать несколько. Повторное нажатие снимает отметку.','Дәл 49 мм және 51 мм бөлшектер де жарайды. Бірнешеуін таңдауға болады. Қайта бассаң, белгі алынады.'),
+ steps:[T('49, 50 и 51 мм подходят. Оставь A, C и E без отметки.','49, 50 және 51 мм жарайды. A, C және E бөлшектерін белгілеме.'),T('Деталь B длиной 52 мм превышает верхнюю границу на 1 мм.','B бөлшегінің ұзындығы 52 мм. Ол жоғарғы шектен 1 мм асады.'),T('Деталь D длиной 48 мм короче минимума на 1 мм. Замени B и D.','D бөлшегінің ұзындығы 48 мм. Ол төменгі шектен 1 мм қысқа. B және D бөлшектерін ауыстыр.')]}
+ ];
+}
+function diagram(i){
+ const a='<svg aria-hidden="true" viewBox="0 0 420 167">';
+ if(!i)return a+'<g transform="translate(39 -17) skewY(-7)"><g fill="none" stroke="#c0cecb" stroke-dasharray="4 5"><path d="M0 57v118M340 57v118M199 88v68M246 58v69"/></g><g fill="#b7d6d3" stroke="#142f35" stroke-width="1.5">'+[[0,96,238],[244,96,91],[0,151,193],[199,151,136]].map(([x,y,w],j)=>'<g transform="translate('+x+' '+y+')"><path d="M0 0h'+w+'v23H0z" fill="'+(j%2?'#ffa06a':'#9cbfbf')+'"/><path d="M0 0l13 -11h'+w+'l-13 11Z" fill="'+(j%2?'#ffdab6':'#fff')+'"/><path d="M'+w+' 0l13 -11v23l-13 11z" fill="#73a2a4"/></g>').join('')+'</g><g stroke="white" fill="none"><path d="M0 60H340M0 54v12M340 54v12"/></g><text fill="#fff" x="170" y="50" text-anchor="middle" font-family="monospace" font-size="15">600 см</text></g></svg>';
+ if(i===1)return a+'<g transform="translate(32 7)">'+[5,8,4].map((v,j)=>'<rect x="'+(35+110*j)+'" y="'+(130-v*11)+'" width="70" height="'+v*11+'" rx="2" fill="#a5c5c5"/><text x="'+(70+110*j)+'" y="151" font-family="monospace" text-anchor="middle" font-size="13" fill="white">'+hours[0][j]+'</text>').join('')+'<rect x="145" y="0" width="70" height="37" rx="2" fill="#ff9c5a"/><text x="180" y="24" font-family="monospace" text-anchor="middle" font-weight="bold" font-size="15">+4 ?</text><path d="M5 42H350" stroke="#fff" stroke-dasharray="5 5"/><text x="12" y="32" fill="white" font-family="monospace" font-size="14">8 кВт</text></g></svg>';
+
+ if(i===2)return a+`<g stroke="#d4e5e2" stroke-width="2" fill="none">
+ <rect x="28" y="115" width="355" height="26" rx="13"/>
+ ${Array.from({length:15},(_,n)=>`<circle cx="${43+23.2*n}" cy="128" r="7"/>`).join('')}
+ <path d="M200 110V21h88v89" stroke-width="7"/><path d="M244 35v75" stroke-dasharray="4 4" stroke="#ffa264"/>
+ <path d="M307 70h71l-14 -14m14 14-14 14"/></g>
+ ${[57,130,216].map((x,k)=>`<g transform="translate(${x} ${59-k*8})"><rect width="59" height="${56+k*8}" fill="${k===2?'#ffac6b':'#afccce'}" rx="3"/><rect x="23" width="13" height="15" fill="#2d5961"/><text x="30" y="41" fill="#133133" font-size="17" font-weight="bold" text-anchor="middle">${[4,7,9][k]} кг</text></g>`).join('')}</svg>`;
+ if(i===3)return a+`<g transform="translate(41 41) skewX(-22) scale(1 .76)" stroke="#18383e" stroke-width="3">${Array.from({length:12},(_,j)=>`<g transform="translate(${j%6*55+25} ${Math.floor(j/6)*55})"><path fill="#648c90" d="M0 0h54v68H0z"/><rect width="54" height="54" fill="${j===5?'#ffa667':'#c2dadb'}"/></g>`).join('')}</g><g stroke="#fff"><path d="M66 28h327M66 21v14m327 -14v14"/></g><text x="230" y="21" text-anchor="middle" fill="white" font-size="19" font-family="monospace">6 м</text></svg>`;
+ return a+`<g transform="translate(50 14)"><rect x="0" y="0" width="320" height="45" rx="4" fill="#f9f3e8"/>${Array.from({length:25},(_,j)=>`<path stroke="#173840" stroke-width="2" d="M${16+j*12} 45v-${j%2?11:22}"/>`).join('')}
+ <path d="M16 60v87M256 60v87" stroke-dasharray="5 5" stroke="#fff"/>
+ ${[10,12,10].map((v,j)=>`<rect x="16" y="${69+j*28}" width="${24*v}" height="19" fill="${j===1?'#ffa568':'#bcd9d9'}" rx="2"/>`).join('')}</g></svg>`;
+}
+// Силуэт промышленного Темиртау. Рисунок встроен в файл, запросов к сети нет.
+function skyline(){
+ return `<svg class="city" viewBox="0 0 510 210" aria-hidden="true" fill="none">
+ <circle fill="#f87940" cx="357" cy="110" r="86"/>
+ <g stroke="#486368" stroke-width="1" stroke-dasharray="4 4" opacity=".42"><path d="M20 47H504M0 158H505M138 4V198M445 0V209"/></g>
+ <g fill="#f8f5ec" stroke="#16363e" stroke-width="3" stroke-linejoin="round">
+ <path d="M37 180L121 79L225 180M86 180L121 79L159 180M120 81V39m-15 23h31M94 80h54" fill="none"/>
+ <path d="M207 159l4-116h15l4 116M247 153l4-136h16l4 136M390 172l4-110h14l4 110"/>
+ <path d="M211 59h16v12h-16zm40-24h16v13h-16zm143 43h15v12h-15z" fill="#f37842" stroke="none"/>
+ <path d="M333 188v-80l13-19V62h20v27l13 19v80Z"/>
+ <path d="M329 110h55M329 125h55M340 83h31M353 61V46h-61v88m9-34v-46h46v7M132 186v-66h74m-74 14h74"/>
+ <path d="M20 188h475M54 188v-44l38-18v18l37-18v18l38-18v62Z" fill="#c1d6d4"/>
+ <path d="M168 188v-49l36-20h84l36 20v49Z"/><path d="M168 139h156m-119 0 36-20m-4 20 36-20"/>
+ <path d="M307 188v-31l43-20v20l43-20v20l43-20v51Z" fill="#16363e"/>
+ <path d="M436 188v-30h32v30M53 197h406" />
+ </g><path stroke="#16363e" stroke-width="10" stroke-dasharray="12 6" d="M66 161h91m23-6h132"/><path stroke="#f8f5ec" stroke-width="7" stroke-dasharray="16 6" d="M318 169h111"/><path fill="#16363e" d="M205 169h64v19h-64z"/>
+ <path d="M4 188h20m-10-7v14m474-7h17m-9-8v16" stroke="#16363e" stroke-width="2"/></svg>`;
+}
+const sessions=new Map();
+function remember(){
+ if(page==='work')sessions.set(index(),{moves,slot,op,limit,boxes,picks,checked,expanded,assisted});
+}
+function resetAnswer(){
+ slot=-1;moves=cuts[level].map(()=>false);op=null;limit=null;boxes=null;picks=sizes[level].map(()=>false);
+ checked=false;expanded=false;assisted=false;
+}
+function route(where,t=task,l=level,write=true){
+ remember();
+ if(task!==t)choice=0;
+ task=t;level=l;
+ if(where==='work'){
+  const saved=sessions.get(index());
+  if(saved)({moves,slot,op,limit,boxes,picks,checked,expanded,assisted}=saved);
+  else resetAnswer();
+ }
+ if(write&&typeof history!=='undefined'){
+  const hash=where==='home'?'#home':'#'+where+'-'+(t+1)+'-'+(l+1);
+  try{if(location.hash!==hash)history.pushState(null,'',hash)}catch{}
+ }
+ page=where;render();window.scrollTo(0,0);$('stage').focus({preventScroll:true});
+}
+function navigate(){
+ const p=location.hash.match(/^#(work|result)-([1-5])-([12])$/);
+ if(p)route(p[1],Number(p[2])-1,Number(p[3])-1,false);else route('home',0,0,false);
+}
+function begin(t,l=0){route('work',t,l)}
+function home(){route('home')}
+function render(){
+ document.documentElement.lang=lang?'kk':'ru';
+ $('home').setAttribute('aria-label',T('Auysym, к выбору задач','Auysym, тапсырма таңдау'));
+ $('ru').setAttribute('aria-pressed',lang===0);$('kk').setAttribute('aria-pressed',lang===1);
+ $('place').textContent=T('Темиртау  ·  Казахстан','Теміртау  ·  Қазақстан');
+ $('foot').innerHTML='<span>'+T('Учебный проект команды «Азино 3 топора». Задачи подготовлены с помощью ИИ.','«Азино 3 топора» командасының оқу жобасы. Тапсырмалар ЖИ көмегімен жасалды.')+'</span>'+link(uni(),T('Источник программ и контактов','Бағдарламалар мен байланыс деректері'));
+ if(page==='home')landing();else if(page==='work')work();else result();
+}
+const pair=[0,3];
+let comparing=false;
+function comparePanel(){
+ const select=k=>`<label>${T('Профессия','Мамандық')} ${k+1}<select id="role${k}">${programs.map((p,i)=>`<option value="${i}" ${i===pair[k]?'selected':''}>${p.role[lang]}</option>`).join('')}</select></label>`;
+ return `<details class="compare" id="compare" ${comparing?'open':''}>
+ <summary>${T('Сравнить две профессии','Екі мамандықты салыстыру')}</summary>
+ <div class="pair">${select(0)}${select(1)}</div><div id="examples" class="pair" aria-live="polite"></div></details>`;
+}
+function bindCompare(){
+ const update=()=>{
+  $('examples').innerHTML=pair.map((i,k)=>{
+   const p=programs[i],url=site+p.path+(i===4?'':'?lang='+langKey());
+   return `<article><h3>${p.role[lang]}</h3><p>${p.why[lang]}</p>
+   <b>${T('Программа КарИУ','ҚарИУ бағдарламасы')}</b>
+   <div>${link(url,p.name[lang])}</div>
+   <b>${T('Вопрос о практике','Тәжірибе туралы сұрақ')}</b><p>${p.practice[lang]}</p>
+   ${button('tryRole'+k,T('Попробовать задачу','Тапсырманы орындау')+arrow,'cta')}</article>`;
+  }).join('');
+  pair.forEach((i,k)=>act('tryRole'+k,()=>{comparing=true;begin(i)}));
+ };
+ $('compare').ontoggle=e=>{if(e.target.isConnected)comparing=e.target.open};
+ pair.forEach((i,k)=>{
+  $('role'+k).onchange=e=>{
+   const v=Number(e.target.value);
+   if(pair[1-k]===v){pair[1-k]=pair[k];$('role'+(1-k)).value=pair[k]}
+   pair[k]=v;update();
+  };
+ });update();
+}
+function landing(){
+ const topics=copyForTask();
+ const n=progress.filter(Boolean).length;
+ const entry=(i,l)=>{
+  const k=i+5*l;
+  const label=l?T('2 · Посложнее','2 · Күрделірек'):T('1 · Начать','1 · Бастау');
+  const status=progress[k]===2?T('Решено','Шешілді'):T('С разбором','Көмекпен');
+  return `<button id="start${k}" class="entry ${l?'lite':'cta'}" aria-label="${topics[i].title}. ${label}${progress[k]?'. '+status:''}">${progress[k]?`${l+1} · ${status} <span aria-hidden="true">✓</span>`:label+arrow}</button>`;
+ };
+ $('stage').innerHTML=`<section class="hero"><div><div class="eyebrow">${T('Темиртау · 5 профессий','Теміртау · 5 мамандық')}</div>
+ <h1>${T('Попробуй себя в роли инженера','Өзіңді инженер ретінде сынап көр')}</h1>
+ <p>${T('Реши одну задачу, узнай, где этому учат в Темиртау, и задай вопрос приёмной комиссии.','Бір тапсырманы орындап, Теміртауда бұл мамандықты қайда оқуға болатынын біл де, қабылдау комиссиясына сұрақ қой.')}</p></div>${skyline()}</section>
+ ${comparePanel()}<div class="split menu"><h2>${T('Выбери задачу','Тапсырманы таңда')}</h2><div class="meter"><strong>${T('Решено','Шешілді')} ${n} / 10</strong><span aria-hidden="true">${progress.map(p=>'<i class="'+(p?'finished':'')+'"></i>').join('')}</span></div></div>
+ <div class="cards">${topics.slice(0,5).map((v,i)=>`<article class="card"><div class="diagram"><small>0${i+1}</small>${diagram(i)}</div>
+ <div class="in"><h3>${v.title}</h3><p>${v.short}</p>
+ <div class="entries">${entry(i,0)}${entry(i,1)}</div></div></article>`).join('')}</div>
+ <div class="split tools"><span>${T('У каждого направления два уровня. Второй — по желанию.','Әр бағытта екі деңгей бар. Екінші деңгей міндетті емес.')}</span>
+ ${(n||drafts.size||sessions.size)?button('clear',T('Начать заново','Қайта бастау'),'mini'):''}</div>`;
+ bindCompare();
+ for(let i=0;i<10;i++)act('start'+i,()=>begin(i%5,Math.floor(i/5)));
+ if($('clear'))act('clear',()=>{
+  if(!window.confirm(T('Сбросить прогресс и убрать тексты писем из этой вкладки?','Нәтижелер мен осы қойындыдағы хат мәтіндерін өшіру керек пе?')))return;
+  pair[0]=0;pair[1]=3;comparing=false;progress.fill(0);saveProgress();sessions.clear();drafts.clear();choice=0;home();
+ });
+}
+function topLine(resultPage){
+ return `<div class="split head">${button('goBack','← '+T('К задачам','Тапсырмаларға'),'back')}
+ <small>${resultPage?T('Профессия и вуз','Мамандық пен ЖОО'):T('Уровень ','Деңгей ')+(level+1)+' / 2'}</small></div>`;
+}
+function work(){
+ const c=copyForTask()[index()];
+ $('stage').innerHTML=topLine(false)+`<div class="work"><section class="panel intro">
+ <div class="eyebrow">${T('Направление','Бағыт')} 0${task+1} / 05</div><h1>${c.h}</h1><p>${c.prompt}</p><p class="info">${c.rule}</p>
+ </section><section class="board" id="board"></section></div>`;
+ act('goBack',home);drawBoard();
+}
+function band(arr,label,total){
+ return `<div class="line ${total>600?'danger':''}"><div class="split"><strong>${label}</strong><small>${String(total).replace('.',',')} / 600 см</small></div>
+ <div class="bar">${arr.map(n=>`<span style="width:${100*n/Math.max(600,total)}%">${100*n/Math.max(600,total)>11?n:''}</span>`).join('')}</div>
+ ${level && arr.length ? `<small>${arr.reduce((a,b)=>a+b,0)} см + ${arr.length} × 3 мм · ${total>600?T('не хватает','жетіспейді'):T('остаток','қалдық')} ${Math.abs(6000-Math.round(total*10))} мм</small>`:''}</div>`;
+}
+function selectButton(id,active,label){
+ return `<button id="${id}" type="button" aria-pressed="${active}" class="${active?'on':''}">${label}</button>`;
+}
+function controls(){
+ if(task===0){
+  const s=splitParts(moves);
+  return `<h3>${T('Распредели детали','Бөлшектерді орналастыр')}</h3><div class="tiles ${level?'six':''}">${cuts[level].map((n,i)=>selectButton('cut'+i,moves[i],n+' см<small>'+(moves[i]?'A':'B')+'</small>')).join('')}</div>`+
+    band(s.first,T('Профиль A','A профилі'),s.a)+band(s.second,T('Профиль B','B профилі'),s.b);
+ }
+ if(task===1){
+  const e=plan(slot);
+  const bars=e.loads.map((n,i)=>{
+   const label=`<b>${n} кВт</b><span class="column"><span style="height:${loadData[level][i]*100/12}%"></span>${e.active(i)?'<span class="'+(n>8?'over':'extra')+'" style="height:33.3333%"></span>':''}<i></i></span>${hours[level][i]}`;
+   return level?`<div class="pair ${e.active(i)?'paired':''}">${label}</div>`:selectButton('hour'+i,slot===i,label);
+  }).join('');
+  return `<h3>${T('Нагрузка по часам','Сағат бойынша жүктеме')}</h3>
+  <small>${T('Лимит 8 кВт · станок +4 кВт','Шек 8 кВт · станок +4 кВт')}</small>
+  <div class="graph">${bars}</div>
+  ${level?`<small>${T('Начало работы','Жұмыстың басталуы')}</small><div class="options">${hours[1].slice(0,3).map((h,i)=>selectButton('hour'+i,slot===i,h)).join('')}</div>`:''}
+  <div class="split"><small>${T('Пик за день','Ең жоғары қуат')}</small><span class="num">${e.peak} кВт</span></div>`;
+ }
+ if(task===2){
+  const r=sortParcels(op,limit);
+  return `<h3>${T('Правило для весов','Таразыға арналған шарт')}</h3>
+  <small>${level?T('От, кг','Ең аз салмақ, кг'):T('Знак сравнения','Салыстыру белгісі')}</small>
+  <div class="options">${(level?lower:operators).map((x,i)=>selectButton('op'+i,op===x,x==='>'?'&gt;':x)).join('')}</div>
+  <small>${level?T('До, кг','Ең көп салмақ, кг'):T('Вес посылки','Сәлемдеме салмағы')}</small>
+  <div class="options">${(level?upper:thresholds).map((x,i)=>selectButton('limit'+i,limit===x,x+' кг')).join('')}</div>
+  <div class="split"><small>${T('На вторую линию','Екінші желіге')}</small><span class="num">${op||'?'}${level?'–':' '}${limit||'?'} кг</span></div>
+  <div class="batch">${weights[level].map((v,i)=>`<span class="sample ${r.marked[i]?'mark':''}"><b>${!r.ready?'·':r.marked[i]?'2':'1'}</b>${v} кг</span>`).join('')}</div>`;
+ }
+ if(task===3){
+  const f=floor();
+  return `<h3>${level?T('План двора','Ауланың жоспары'):T('План дорожки','Жолдың жоспары')} · ${f.cols} × ${f.rows} м</h3>
+  <small>${level?T('× Клумба · 4 плитки в коробке','× Гүлзар · бір қорапта 4 тақта'):T('1 клетка = 1 плитка','1 торкөз = 1 тақта')}</small>
+  <div class="floor" aria-hidden="true" style="--cols:${f.cols}">${f.cells.map(on=>on?'<i></i>':'<i class="skip">×</i>').join('')}</div>
+  <small>${level?T('Сколько коробок?','Неше қорап?'):T('Сколько плиток?','Неше тақта?')}</small>
+  <div class="options">${orders[level].map((x,i)=>selectButton('ans'+i,boxes===x,x)).join('')}</div>`;
+ }
+ return `<h3>${level?T('Отметь неподходящие детали','Жарамсыз бөлшектерді белгіле'):T('Найди лишнюю деталь','Артық бөлшекті тап')}</h3>
+ <small>${level?T('Подходят 49–51 мм','49–51 мм жарайды'):T('Образец · 10 см','Үлгі · 10 см')}</small>
+ <div class="measure">${sizes[level].map((x,i)=>selectButton('ring'+i,picks[i],`<b>${'ABCDE'[i]}</b><span aria-hidden="true"><i style="width:${100*x/(level?52:12)}%"></i></span>${x} ${level?'мм':'см'}<strong aria-hidden="true">${picks[i]?'✓':'○'}</strong>`)).join('')}</div>`;
+}
+function evaluateAnswer(){
+ const fail=text=>({ok:false,text}),pass=text=>({ok:true,text});
+ if(task===0){
+  const r=splitParts(moves),p=r.a>600?'A':'B';
+  const pct=(r.useful/120).toFixed(1).replace('.',',');
+  if(r.ok)return pass(level?T(`На каждом профиле остался 1 мм. Пропилы — ${r.loss} мм, обрезки — ${r.left} мм. Полезный выход: ${r.useful} / 12 000 ≈ ${pct} %.`,`Әр профильден 1 мм қалды. Кесуге ${r.loss} мм кетті, қалдық — ${r.left} мм. Пайдалы шығым: ${r.useful} / 12 000 ≈ ${pct} %.`):T(`Осталось два обрезка по 20 см. На детали пошло 1160 из 1200 см. Полезный выход — ${pct} %.`,`Әр профильден 20 см қалды. 1200 см материалдың 1160 см бөлігі бөлшектерге кетті. Пайдалы шығым — ${pct} %.`));
+  if(level)return fail(T(`С учётом пропилов на профиле ${p} не хватает ${r.over} мм. Попробуй поменять детали местами.`,`Кесуге кететін материалды қосқанда ${p} профиліне ${r.over} мм жетпейді. Бөлшектерді ауыстырып көр.`));
+  return fail(T(`На профиле ${p} не хватает ${r.over/10} см. Перенеси часть деталей на другой профиль.`,`${p} профиліне ${r.over/10} см жетпейді. Кейбір бөлшектерді басқа профильге ауыстыр.`));
+ }
+ if(task===1){
+  const r=plan(slot);
+  if(slot<0)return fail(T('Выбери время запуска.','Іске қосу уақытын таңда.'));
+  if(r.ok)return pass(level?T('С 10:00 до 12:00 нагрузка составит 7 и 8 кВт. Оба часа подходят.','10:00 мен 12:00 аралығында жүктеме 7 және 8 кВт болады. Екі сағат та жарайды.'):T('В 14:00 нагрузка составит ровно 8 кВт.','14:00-де жүктеме дәл 8 кВт болады.'));
+  const hour=hours[level][r.loads.indexOf(r.peak)];
+  return fail(T(`В ${hour} получится ${r.peak} кВт. Это на ${r.peak-8} кВт выше лимита.`,`${hour} кезінде жүктеме ${r.peak} кВт болады. Шектен ${r.peak-8} кВт артық.`));
+ }
+ if(task===2){
+  const r=sortParcels(op,limit);
+  if(!r.ready)return fail(level?T('Выбери обе границы.','Екі шекті де таңда.'):T('Выбери и знак, и вес.','Белгіні де, салмақты да таңда.'));
+  if(r.ok)return pass(level?T('На вторую линию уйдут 6, 7, 8 и 10 кг.','Екінші желіге 6, 7, 8 және 10 кг сәлемдемелер өтеді.'):T('На вторую линию отправятся три посылки весом 8, 9 и 11 кг.','Екінші желіге салмағы 8, 9 және 11 кг үш сәлемдеме кетеді.'));
+  const x=r.mistakes[0],sent=r.marked[weights[level].indexOf(x)];
+  return fail(T(`Проверь посылку весом ${x} кг. По твоему правилу она ${sent?'уйдёт на вторую линию':'останется на основной линии'}.`,`Салмағы ${x} кг сәлемдемені тексер. Ол осы шарт бойынша ${sent?'екінші желіге кетеді':'негізгі желіде қалады'}.`));
+ }
+ if(task===3){
+  if(boxes===null)return fail(T('Выбери одно из трёх чисел.','Үш санның бірін таңда.'));
+  const f=floor(),delta=boxes*f.pack-f.tiles;
+  if(boxes===f.need)return pass(level?T('Для 16 плиток нужно ровно 4 коробки.','16 тақтаға тура 4 қорап керек.'):T('Два ряда по шесть плиток закрывают всю дорожку.','Әр қатарда алты тақтадан болса, екі қатар бүкіл жолды жабады.'));
+  return fail(delta<0?T(`Не хватит ${-delta} плиток. Посмотри, все ли ряды ты учёл.`,`${-delta} тақта жетпейді. Барлық қатарды санадың ба?`):T(`Останутся лишние плитки (${delta}). Попробуй меньше.`,`${delta} тақта артық қалады. Азырақ санды таңда.`));
+ }
+ if(!picks.some(Boolean))return fail(T('Отметь то, что нужно заменить.','Ауыстыру керек бөлшекті белгіле.'));
+ const r=inspectBatch(picks);
+ if(r.ok)return pass(level?T('52 мм и 48 мм выходят за границы. Остальные три детали подходят.','52 мм мен 48 мм берілген аралыққа кірмейді. Қалған үшеуі жарайды.'):T('Деталь B на 2 см длиннее образца.','B бөлшегі үлгіден 2 см ұзын.'));
+ const i=r.wrong;
+ if(!level)return fail(T('Эта деталь длиной 10 см. Найди ту, что длиннее.','Сен 10 см бөлшекті таңдадың. Одан ұзынырағын тап.'));
+ return fail(T(`Сравни деталь ${'ABCDE'[i]} (${sizes[1][i]} мм) с границами. Ровно 49 и 51 мм допустимы.`,`${'ABCDE'[i]} бөлшегін (${sizes[1][i]} мм) шектермен салыстыр. Дәл 49 және 51 мм жарайды.`));
+}
+function otherLevel(){
+ return level?T('К первой задаче','Бірінші тапсырмаға'):T('Вторая задача','Екінші тапсырма');
+}
+function drawBoard(){
+ $('board').innerHTML=controls()+`<div id="feedback">
+ <div role="status" aria-live="polite" aria-atomic="true" id="fb"></div>
+ <div class="actions">
+ ${button('check',T('Проверить','Тексеру'))}
+ ${button('next',T('Где этому учат?','Мұны қайда үйретеді?')+arrow)}
+ ${button('harder',otherLevel(),'alt')}
+ <button id="reveal" class="alt" aria-expanded="false" aria-controls="steps">${T('Показать разбор','Шешімін көру')}</button>
+ </div></div>
+ <section id="steps" class="steps" hidden>
+ <h3>${T('Решение по шагам','Шешу жолы')}</h3>
+ <ol>${copyForTask()[index()].steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
+ ${button('explore',T('Узнать профессию','Мамандықты көру')+arrow)}
+ </section>`;
+ function change(id,fn){
+  act(id,()=>{fn();checked=false;expanded=false;drawBoard();$(id).focus({preventScroll:true})});
+ }
+ if(task===0)cuts[level].forEach((_,i)=>change('cut'+i,()=>moves[i]=!moves[i]));
+ if(task===1)[0,1,2].forEach(i=>change('hour'+i,()=>slot=slot===i?-1:i));
+ if(task===2){
+  (level?lower:operators).forEach((x,i)=>change('op'+i,()=>op=op===x?null:x));
+  (level?upper:thresholds).forEach((x,i)=>change('limit'+i,()=>limit=limit===x?null:x));
+ }
+ if(task===3)orders[level].forEach((x,i)=>change('ans'+i,()=>boxes=boxes===x?null:x));
+ if(task===4)sizes[level].forEach((_,i)=>change('ring'+i,()=>{
+  const v=!picks[i];if(!level)picks.fill(false);picks[i]=v;
+ }));
+ act('check',()=>{
+  checked=true;
+  const answer=evaluateAnswer();
+  if(answer.ok){progress[index()]=Math.max(progress[index()],assisted?1:2);saveProgress()}
+  updateFeedback();
+  if(answer.ok)$('next').focus({preventScroll:true});
+  $('feedback').scrollIntoView({block:'nearest'});
+ });
+ act('reveal',()=>{
+  expanded=!expanded;
+  if(expanded&&!(checked&&evaluateAnswer().ok))assisted=true;
+  updateFeedback();
+  $(expanded?'steps':'feedback').scrollIntoView({block:'nearest'});
+ });
+ act('harder',()=>begin(task,1-level));
+ act('next',()=>route('result'));act('explore',()=>route('result'));
+ updateFeedback();
+}
+function updateFeedback(){
+ const a=evaluateAnswer(),won=checked&&a.ok;
+ const headline=won?T('Правильно!','Дұрыс!'):T('Попробуй ещё раз','Қайталап көр');
+ $('fb').innerHTML=checked?`<div class="msg ${a.ok?'ok':'err'}"><span class="badge" aria-hidden="true">${won?'✓':'!'}</span><div><strong>${headline}</strong>${a.text}</div></div>`:'';
+ $('check').hidden=won;$('next').hidden=!won;$('harder').hidden=!won;
+ $('reveal').setAttribute('aria-expanded',String(expanded));
+ $('reveal').textContent=expanded?T('Скрыть разбор','Шешімін жасыру'):T('Показать разбор','Шешімін көру');
+ $('steps').hidden=!expanded;$('explore').hidden=won;
+}
+function topicNames(){
+ return [T('Поступление','Оқуға түсу'),T('Учёба','Оқу барысы'),T('Практика','Тәжірибе')];
+}
+function letter(){
+ const pr=programs[task];
+ const question=[
+  T('Подскажите, пожалуйста, когда начнётся приём документов в 2027 году и можно ли подать их онлайн?','2027 жылы құжат қабылдау қашан басталады? Құжаттарды онлайн тапсыруға бола ма?'),
+  pr.study[lang],pr.practice[lang]
+ ][choice];
+ return T(`Здравствуйте!\n\nМеня интересует программа «${pr.name[0]}». ${question}\n\nСпасибо!`,`Сәлеметсіз бе!\n\nМені «${pr.name[1]}» бағдарламасы қызықтырады. ${question}\n\nРақмет!`);
+}
+function subject(){
+ return topicNames()[choice]+' · '+programs[task].name[lang]+' ('+programs[task].code+')';
+}
+// Открываем редактор только при явном переходе пользователя по ссылке.
+function gmailURL(subject,body){
+ const enc=x=>encodeURIComponent(x);
+ return 'https://mail.google.com/mail/?view=cm&fs=1&to='+enc(recipient)+'&su='+enc(subject)+'&body='+enc(body);
+}
+function draftKey(){return [task,lang,choice].join('/')}
+function result(){
+ const pr=programs[task], title=pr.name[lang];
+ const place=T('Карагандинский индустриальный университет, Темиртау','Қарағанды индустриялық университеті, Теміртау');
+ const programLink=site+pr.path+(task===4?'':'?lang='+langKey());
+ $('stage').innerHTML=topLine(true)+`<div class="work"><section class="panel result">
+ <div class="eyebrow">${T('Профессия','Мамандық')} / 0${task+1}</div><h1>${pr.role[lang]}</h1><p>${pr.why[lang]}</p>
+ ${button('jump',T('Задать вопрос вузу','Университетке сұрақ қою')+' ↓','jump')}
+ <span class="tag">${pr.code}</span><span class="prName">${title}</span>
+ <p>${place}</p><p>${T('Профильные предметы ЕНТ — математика и физика.','ҰБТ бейіндік пәндері — математика және физика.')}</p>
+ <div class="ref">${link(programLink,T('Описание программы','Бағдарлама туралы'))}
+ ${link(uni(),T('Приёмная комиссия','Қабылдау комиссиясы'))}</div>
+ <div class="actions">${button('tryLevel',otherLevel(),'lite')}${button('another',T('Другое направление','Басқа бағыт')+arrow,'alt')}</div>
+ </section><section class="panel" id="mailPanel" tabindex="-1"><h2>${T('Спросить у вуза','Университетке сұрақ қою')}</h2>
+ <p>${T('Выбери тему. Текст можно изменить здесь или в Gmail.','Тақырыпты таңда. Мәтінді осында немесе Gmail-де өзгерте аласың.')}</p>
+ <div class="questions" role="group" aria-label="${T('Тема письма','Хат тақырыбы')}">${topicNames().map((label,i)=>button('q'+i,label,'')).join('')}</div>
+ <p class="to hint">${T('Кому','Кімге')} · <strong>${recipient}</strong></p>
+ <div class="subject" id="subject"></div>
+ <div class="split"><label id="topicTitle" for="message">${T('Текст письма','Хат мәтіні')}</label>
+ <button class="mini" id="reset" hidden>${T('Вернуть шаблон','Үлгіні қайтару')}</button></div>
+ <textarea id="message" rows="8" maxlength="850"></textarea>
+ <div id="empty" class="empty" hidden>${T('Введи вопрос или верни шаблон.','Сұрақ жаз немесе үлгіні қайтар.')}</div>
+ <div class="mailActions">
+ <a class="button cta" id="send" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${T('Открыть в Gmail','Gmail-де ашу')} ${external}</a>
+ ${button('copy',T('Копировать текст','Мәтінді көшіру'),'lite')}</div>
+ <p id="copyStatus" role="status"></p>
+ </section></div>`;
+ act('jump',()=>{ $('mailPanel').focus({preventScroll:true});$('mailPanel').scrollIntoView({block:'start'}) });
+ act('goBack',home);act('tryLevel',()=>begin(task,1-level));
+ act('another',()=>begin((task+1)%programs.length));
+ const message=$('message');
+ function update(){
+  const value=message.value,valid=Boolean(value.trim());
+  if(valid)$('send').href=gmailURL(subject(),value);else $('send').removeAttribute('href');
+  $('send').setAttribute('aria-disabled',String(!valid));
+  $('copy').disabled=!valid;$('empty').hidden=valid;
+  $('reset').hidden=value===letter();
+  $('copyStatus').textContent='';
+ }
+ function loadTopic(i){
+  choice=i;
+  topicNames().forEach((_,j)=>$('q'+j).setAttribute('aria-pressed',String(i===j)));
+  message.value=drafts.get(draftKey())??letter();
+  $('subject').textContent=T('Тема','Тақырып')+' · '+subject();update();
+ }
+ message.oninput=()=>{drafts.set(draftKey(),message.value);update()};
+ topicNames().forEach((_,i)=>act('q'+i,()=>{
+  if(choice===i){message.focus();return}
+  loadTopic(i);
+ }));
+ act('reset',()=>{drafts.delete(draftKey());loadTopic(choice);message.focus()});
+ act('copy',async()=>{
+  try{await navigator.clipboard.writeText(message.value);$('copyStatus').textContent=T('Текст скопирован.','Мәтін көшірілді.')}
+  catch{message.focus();message.select();$('copyStatus').textContent=T('Скопируй выделенный текст вручную.','Белгіленген мәтінді өзің көшіріп ал.')}
+ });
+ loadTopic(choice);
+}
+act('home',home);
+['ru','kk'].forEach((key,i)=>act(key,()=>{if(lang!==i){lang=i;render()}}));
+if(typeof location!=='undefined'){window.onpopstate=navigate;navigate()}else render();
+</script></body></html>
